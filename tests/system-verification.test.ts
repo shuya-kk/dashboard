@@ -183,6 +183,51 @@ describe('3. お知らせ・アプリ・入力値検証', () => {
     expect(res.success).toBe(false);
   });
 
+  it('お知らせの関連URLは有効なhttp/httpsまたは空文字を許可し、不正なスキームを拒否する', () => {
+    const validWithUrl = noticeInputSchema.safeParse({
+      appId: 'app_1',
+      title: '新バージョン公開',
+      body: '詳細はこちら',
+      url: 'https://example.com/release',
+      urlLabel: '詳細はこちら',
+      status: 'published',
+      publishedAt: ''
+    });
+    expect(validWithUrl.success).toBe(true);
+
+    const validEmptyUrl = noticeInputSchema.safeParse({
+      appId: 'app_1',
+      title: 'お知らせのみ',
+      body: '本文です',
+      url: '',
+      urlLabel: '',
+      status: 'draft',
+      publishedAt: ''
+    });
+    expect(validEmptyUrl.success).toBe(true);
+
+    const invalidUrl = noticeInputSchema.safeParse({
+      appId: 'app_1',
+      title: '不正URLテスト',
+      body: '本文です',
+      url: 'javascript:alert(1)',
+      status: 'draft',
+      publishedAt: ''
+    });
+    expect(invalidUrl.success).toBe(false);
+
+    const tooLongLabel = noticeInputSchema.safeParse({
+      appId: 'app_1',
+      title: 'ラベル長すぎテスト',
+      body: '本文です',
+      url: 'https://example.com',
+      urlLabel: 'あ'.repeat(101),
+      status: 'draft',
+      publishedAt: ''
+    });
+    expect(tooLongLabel.success).toBe(false);
+  });
+
   it('アプリ管理のBundle ID形式とURL形式を検証する', () => {
     const invalidApp = applicationInputSchema.safeParse({
       name: 'テストアプリ',

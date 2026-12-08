@@ -12,7 +12,9 @@ function formatNoticeRecord_(rec) {
     createdAt: String(rec.createdAt || ''),
     publishedAt: String(rec.publishedAt || ''),
     status: String(rec.status || 'draft'),
-    updatedAt: String(rec.updatedAt || '')
+    updatedAt: String(rec.updatedAt || ''),
+    url: String(rec.url || ''),
+    urlLabel: String(rec.urlLabel || '')
   };
 }
 
@@ -32,6 +34,21 @@ function validateNoticeInput_(input) {
   var body = validateString_(input.body, '本文', {
     required: true,
     maxLength: CONFIG.LIMITS.NOTICE_BODY_MAX
+  });
+  var url = validateString_(input.url || '', '関連URL', {
+    required: false,
+    maxLength: CONFIG.LIMITS.NOTICE_URL_MAX
+  });
+  if (url && !/^https?:\/\/.+/i.test(url)) {
+    throw createAppError_(
+      'VALIDATION_ERROR',
+      '関連URLは http:// または https:// から始まるURLを入力してください。',
+      false
+    );
+  }
+  var urlLabel = validateString_(input.urlLabel || '', 'URL表示文字列', {
+    required: false,
+    maxLength: CONFIG.LIMITS.NOTICE_URL_LABEL_MAX
   });
   var status = validateString_(input.status || 'draft', 'ステータス', { required: true });
   if (CONFIG.NOTICE_STATUSES.indexOf(status) === -1) {
@@ -59,6 +76,8 @@ function validateNoticeInput_(input) {
     appId: appId,
     title: title,
     body: body,
+    url: url,
+    urlLabel: urlLabel,
     status: status,
     publishedAt: publishedAt
   };
@@ -109,7 +128,9 @@ function createNotice_(input, actorEmail) {
       createdAt: now,
       publishedAt: validated.publishedAt,
       status: validated.status,
-      updatedAt: now
+      updatedAt: now,
+      url: validated.url,
+      urlLabel: validated.urlLabel
     };
     insertRecord_(CONFIG.SHEETS.NOTICES, record);
     recordOperationLog_(
@@ -142,7 +163,9 @@ function updateNotice_(id, input, actorEmail) {
         createdAt: existing.createdAt || now,
         publishedAt: validated.publishedAt,
         status: validated.status,
-        updatedAt: now
+        updatedAt: now,
+        url: validated.url,
+        urlLabel: validated.urlLabel
       };
     });
 

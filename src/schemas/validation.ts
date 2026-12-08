@@ -108,6 +108,22 @@ export const noticeInputSchema = z
       .trim()
       .min(1, 'お知らせ本文は必須です')
       .max(20000, 'お知らせ本文は20,000文字以内で入力してください'),
+    url: z
+      .string()
+      .trim()
+      .max(2048, 'URLは2,048文字以内で入力してください')
+      .refine(
+        (v) => v === '' || /^https?:\/\/.+/i.test(v),
+        'URLは http:// または https:// から始まる形式で入力してください'
+      )
+      .optional()
+      .default(''),
+    urlLabel: z
+      .string()
+      .trim()
+      .max(100, 'URL表示文字列は100文字以内で入力してください')
+      .optional()
+      .default(''),
     status: z.enum(['draft', 'scheduled', 'published', 'archived']),
     publishedAt: z.string().trim()
   })

@@ -77,6 +77,8 @@ struct NoticeItem: Decodable, Identifiable {
     let appId: String
     let title: String
     let body: String
+    let url: String?
+    let urlLabel: String?
     let publishedAt: String
     let updatedAt: String
 }

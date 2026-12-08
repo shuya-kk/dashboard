@@ -65,7 +65,9 @@ var CONFIG = {
       'createdAt',
       'publishedAt',
       'status',
-      'updatedAt'
+      'updatedAt',
+      'url',
+      'urlLabel'
     ],
     Inquiries: [
       'id',
@@ -104,6 +106,8 @@ var CONFIG = {
     INQUIRY_MESSAGE_MAX: 5000,
     NOTICE_TITLE_MAX: 200,
     NOTICE_BODY_MAX: 20000,
+    NOTICE_URL_MAX: 2048,
+    NOTICE_URL_LABEL_MAX: 100,
     ADMIN_MEMO_MAX: 5000
   }
 };

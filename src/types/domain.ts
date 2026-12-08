@@ -130,6 +130,8 @@ export interface NoticeItem {
   appId: string;
   title: string;
   body: string;
+  url: string;
+  urlLabel: string;
   createdAt: string;
   publishedAt: string;
   status: NoticeStatus;

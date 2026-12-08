@@ -29,7 +29,8 @@ import {
   CheckCircle,
   FileEdit,
   Archive,
-  Play
+  Play,
+  ExternalLink
 } from 'lucide-react';
 import { callAdminApi } from './api';
 import { useAppStore } from './store';
@@ -64,6 +65,8 @@ export const NoticesSection: React.FC = () => {
   const [formAppId, setFormAppId] = useState<string>('');
   const [formTitle, setFormTitle] = useState<string>('');
   const [formBody, setFormBody] = useState<string>('');
+  const [formUrl, setFormUrl] = useState<string>('');
+  const [formUrlLabel, setFormUrlLabel] = useState<string>('');
   const [formStatus, setFormStatus] = useState<NoticeStatus>('draft');
   const [formPublishedAtLocal, setFormPublishedAtLocal] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -108,6 +111,8 @@ export const NoticesSection: React.FC = () => {
     setFormAppId(defaultAppId);
     setFormTitle('');
     setFormBody('');
+    setFormUrl('');
+    setFormUrlLabel('');
     setFormStatus('draft');
     setFormPublishedAtLocal(isoToJstDatetimeLocal(new Date().toISOString()));
     setFormError(null);
@@ -119,6 +124,8 @@ export const NoticesSection: React.FC = () => {
     setFormAppId(item.appId);
     setFormTitle(item.title);
     setFormBody(item.body);
+    setFormUrl(item.url || '');
+    setFormUrlLabel(item.urlLabel || '');
     setFormStatus(item.status);
     setFormPublishedAtLocal(
       isoToJstDatetimeLocal(item.publishedAt || item.createdAt || new Date().toISOString())
@@ -135,6 +142,8 @@ export const NoticesSection: React.FC = () => {
         appId: formAppId,
         title: formTitle,
         body: formBody,
+        url: formUrl,
+        urlLabel: formUrlLabel,
         status: formStatus,
         publishedAt: isoPublishedAt
       });
@@ -178,6 +187,8 @@ export const NoticesSection: React.FC = () => {
         appId: args.item.appId,
         title: args.item.title,
         body: args.item.body,
+        url: args.item.url || '',
+        urlLabel: args.item.urlLabel || '',
         status: args.nextStatus,
         publishedAt: nextPubAt
       });
@@ -261,6 +272,18 @@ export const NoticesSection: React.FC = () => {
             <div className="max-w-md">
               <div className="font-semibold text-slate-900">{row.title}</div>
               <div className="text-xs text-slate-500 line-clamp-1 mt-0.5">{row.body}</div>
+              {row.url && /^https?:\/\//i.test(row.url) && (
+                <a
+                  href={row.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={row.url}
+                  className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline mt-0.5 max-w-full"
+                >
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{row.urlLabel || row.url}</span>
+                </a>
+              )}
             </div>
           );
         }
@@ -556,6 +579,33 @@ export const NoticesSection: React.FC = () => {
                   placeholder="メンテナンスのお知らせ / バージョン 1.2.0 リリース"
                   className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded bg-white"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    関連URL（任意）
+                  </label>
+                  <input
+                    type="url"
+                    value={formUrl}
+                    onChange={(e) => setFormUrl(e.target.value)}
+                    placeholder="https://example.com/news/release"
+                    className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    URL表示文字列（任意）
+                  </label>
+                  <input
+                    type="text"
+                    value={formUrlLabel}
+                    onChange={(e) => setFormUrlLabel(e.target.value)}
+                    placeholder="詳細はこちら / リリースノートを見る"
+                    className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded bg-white"
+                  />
+                </div>
               </div>
 
               <div>

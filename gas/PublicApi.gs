@@ -80,6 +80,8 @@ function doGet(e) {
         appId: String(n.appId || ''),
         title: String(n.title || ''),
         body: String(n.body || ''),
+        url: String(n.url || ''),
+        urlLabel: String(n.urlLabel || ''),
         publishedAt: String(n.publishedAt || n.createdAt || ''),
         updatedAt: String(n.updatedAt || '')
       });
